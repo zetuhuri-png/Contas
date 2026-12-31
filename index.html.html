@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="pt-MZ">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Plano de Contas</title>
+
+  <!-- Apple Web App / PWA Metatags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Plano de Contas" />
+  <meta name="theme-color" content="#0B192C" />
+
+  <!-- Ícone SVG embutido (data URI) para 'Adicionar ao Ecrã Principal' no Safari -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%230B192C'/%3E%3Crect x='24' y='44' width='132' height='92' rx='18' fill='%23112240' stroke='%2364FFDA' stroke-width='5'/%3E%3Cpath d='M110 78h46v24h-46a12 12 0 0 1 0-24z' fill='%2364FFDA'/%3E%3Ccircle cx='123' cy='90' r='5' fill='%230B192C'/%3E%3Ctext x='42' y='100' font-family='Arial,sans-serif' font-size='28' font-weight='bold' fill='%2338BDF8'%3EMT%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%230B192C'/%3E%3Crect x='24' y='44' width='132' height='92' rx='18' fill='%23112240' stroke='%2364FFDA' stroke-width='5'/%3E%3Cpath d='M110 78h46v24h-46a12 12 0 0 1 0-24z' fill='%2364FFDA'/%3E%3Ccircle cx='123' cy='90' r='5' fill='%230B192C'/%3E%3Ctext x='42' y='100' font-family='Arial,sans-serif' font-size='28' font-weight='bold' fill='%2338BDF8'%3EMT%3C/text%3E%3C/svg%3E" />
+
+  <style>
+    :root {
+      --bg: #0B192C;
+      --card: #112240;
+      --card-light: #1B3358;
+      --accent: #64FFDA;
+      --accent-blue: #38BDF8;
+      --accent-purple: #A78BFA;
+      --accent-amber: #FBBF24;
+      --text: #E2E8F0;
+      --muted: #94A3B8;
+      --danger: #F87171;
+      --warn: #FBBF24;
+      --ok: #34D399;
+      --border: #1E3A5F;
+      --nav-height: 68px;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Century Gothic", Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) + 20px);
+      overflow-x: hidden;
+    }
+
+    /* App Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(11, 25, 44, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .app-title {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: bold;
+      color: var(--accent);
+      letter-spacing: 0.2px;
+    }
+    .app-sub {
+      margin: 2px 0 0;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+    .month-picker {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 8px;
+      font-size: 0.78rem;
+      font-weight: bold;
+      width: auto;
+      max-width: 135px;
+    }
+    .toolbar {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .toolbar::-webkit-scrollbar { display: none; }
+
+    button, .btn-file {
+      background: var(--card-light);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 11px;
+      cursor: pointer;
+      font-size: 0.76rem;
+      font-weight: bold;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+    button:active, .btn-file:active { transform: scale(0.97); }
+    button.primary { background: var(--accent); color: #0B192C; border-color: var(--accent); }
+    button.danger { background: rgba(248, 113, 113, 0.15); border-color: var(--danger); color: var(--danger); }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 12px 14px 0;
+    }
+
+    .save-status {
+      font-size: 0.74rem;
+      color: var(--ok);
+      background: rgba(52, 211, 153, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.25);
+      padding: 6px 10px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    /* Tab Panels */
+    .tab-panel { display: none; animation: fadeIn 0.2s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* KPI Grid */
+    .grid-kpi {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 720px) {
+      .grid-kpi { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .kpi-card {
+      border-radius: 14px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent-blue);
+      background: var(--card);
+    }
+    .kpi-prev { border-left-color: #A78BFA; background: rgba(167, 139, 250, 0.08); }
+    .kpi-income { border-left-color: #34D399; background: rgba(52, 211, 153, 0.08); }
+    .kpi-budget { border-left-color: #FBBF24; background: rgba(251, 191, 36, 0.08); }
+    .kpi-expense { border-left-color: #F87171; background: rgba(248, 113, 113, 0.08); }
+    .kpi-real { border-left-color: #38BDF8; background: rgba(56, 189, 248, 0.11); }
+    .kpi-savings { border-left-color: #64FFDA; background: rgba(100, 255, 218, 0.09); }
+
+    .kpi-label {
+      font-size: 0.68rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .kpi-val {
+      font-size: 1.02rem;
+      font-weight: bold;
+      margin-top: 4px;
+      word-break: break-word;
+    }
+    .kpi-sub {
+      font-size: 0.66rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    /* Cards & Accounts */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .card h2, .card h3 {
+      margin: 0 0 10px;
+      color: var(--accent-blue);
+      font-size: 0.96rem;
+    }
+
+    .grid-accounts {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+    @media (min-width: 720px) {
+      .grid-accounts { grid-template-columns: repeat(5, 1fr); }
+    }
+    .acc-pill {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .acc-pill.bank-wide {
+      grid-column: span 2;
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+    @media (min-width: 720px) {
+      .acc-pill.bank-wide { grid-column: span 1; }
+    }
+    .acc-name { font-size: 0.72rem; color: var(--muted); margin-bottom: 3px; }
+    .acc-val { font-size: 1.0rem; font-weight: bold; color: var(--text); }
+    .acc-detail { font-size: 0.7rem; color: var(--muted); margin-top: 4px; line-height: 1.35; }
+
+    .bank-note {
+      background: rgba(100, 255, 218, 0.06);
+      border: 1px solid rgba(100, 255, 218, 0.25);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.76rem;
+      line-height: 1.4;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+
+    /* Forms */
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .form-full { grid-column: span 2; }
+    @media (min-width: 720px) {
+      .form-row { grid-template-columns: repeat(3, 1fr); }
+      .form-full { grid-column: span 1; }
+    }
+    input, select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 11px;
+      font-size: 0.9rem;
+      width: 100%;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .btn-block {
+      width: 100%;
+      justify-content: center;
+      padding: 12px;
+      font-size: 0.9rem;
+    }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 9px 6px; text-align: left; }
+    th { color: var(--accent); font-size: 0.7rem; text-transform: uppercase; white-space: nowrap; }
+    .num { text-align: right; white-space: nowrap; }
+    .badge { padding: 3px 8px; border-radius: 999px; font-size: 0.68rem; font-weight: bold; white-space: nowrap; }
+    .badge-ok { background: rgba(52, 211, 153, 0.2); color: var(--ok); }
+    .badge-warn { background: rgba(251, 191, 36, 0.2); color: var(--warn); }
+    .badge-bad { background: rgba(248, 113, 113, 0.2); color: var(--danger); }
+    .badge-info { background: rgba(56, 189, 248, 0.2); color: var(--accent-blue); }
+    .diff-ok { color: var(--ok); font-weight: bold; }
+    .diff-bad { color: var(--danger); font-weight: bold; }
+
+    /* Fixed Bottom Navigation Bar (iOS style) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: rgba(11, 25, 44, 0.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      height: calc(var(--nav-height) + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .nav-item {
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 0.66rem;
+      font-weight: bold;
+      padding: 6px 2px;
+      cursor: pointer;
+    }
+    .nav-item .nav-icon { font-size: 1.25rem; line-height: 1; }
+    .nav-item.active {
+      color: var(--accent);
+      background: rgba(100, 255, 218, 0.06);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: calc(16px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1B3358;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: bold;
+      z-index: 60;
+      display: none;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Print A4 */
+    @media print {
+      body { background: #fff; color: #000; padding: 0; }
+      .app-header .toolbar, .bottom-nav, .save-status, .no-print, .toast { display: none !important; }
+      .app-header { position: static; background: #fff; border-bottom: 2px solid #000; }
+      .tab-panel { display: block !important; page-break-inside: avoid; margin-bottom: 16px; }
+      .card, .kpi-card, .acc-pill { background: #fff; color: #000; border: 1px solid #ccc; }
+      th, td { border-color: #ccc; color: #000; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toast feedback -->
+  <div id="toast" class="toast"></div>
+
+  <!-- Top App Header -->
+  <header class="app-header">
+    <div class="header-top">
+      <div>
+        <h1 class="app-title">Plano de Contas</h1>
+        <p class="app-sub">Gestão Familiar em Meticais (MZN)</p>
+      </div>
+      <input type="month" id="refMonth" class="month-picker" onchange="saveState()" aria-label="Mês de referência" />
+    </div>
+    <div class="toolbar no-print">
+      <button class="primary" onclick="exportBackup()">💾 Guardar .json</button>
+      <button onclick="shareBackup()">📤 Partilhar</button>
+      <label class="btn-file">
+        📂 Carregar
+        <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importBackup(event)" />
+      </label>
+      <button onclick="window.print()">🖨️ A4</button>
+      <button class="danger" onclick="resetMonth()">🔄 Zerar Mês</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="save-status no-print" id="saveMsg">
+      ✅ Guardado automaticamente neste dispositivo.
+    </div>
+
+    <!-- =================================================== -->
+    <!-- ABA 1: RESUMO & ORÇAMENTO                           -->
+    <!-- =================================================== -->
+    <section id="tab-budget" class="tab-panel active">
+      <div class="grid-kpi">
+        <div class="kpi-card kpi-prev">
+          <div class="kpi-label">Saldo Anterior</div>
+          <div class="kpi-val" id="kpiPrevTotal" style="color:#A78BFA;">0,00 MZN</div>
+          <div class="kpi-sub">Total que passou</div>
+        </div>
+        <div class="kpi-card kpi-income">
+          <div class="kpi-label">Renda do Mês</div>
+          <div class="kpi-val" id="kpiIncome" style="color:#34D399;">0,00 MZN</div>
+          <div class="kpi-sub">Entradas novas</div>
+        </div>
+        <div class="kpi-card kpi-budget">
+          <div class="kpi-label">Orçamentado</div>
+          <div class="kpi-val" id="kpiPlanned" style="color:#FBBF24;">0,00 MZN</div>
+          <div class="kpi-sub">Plano de gastos</div>
+        </div>
+        <div class="kpi-card kpi-expense">
+          <div class="kpi-label">Despesas Reais</div>
+          <div class="kpi-val" id="kpiActual" style="color:#F87171;">0,00 MZN</div>
+          <div class="kpi-sub">Donativos + dívidas</div>
+        </div>
+        <div class="kpi-card kpi-real">
+          <div class="kpi-label">Saldo Real Atual</div>
+          <div class="kpi-val" id="kpiBalance" style="color:#38BDF8;">0,00 MZN</div>
+          <div class="kpi-sub">Ant + Renda − Desp</div>
+        </div>
+        <div class="kpi-card kpi-savings">
+          <div class="kpi-label">Depósito a Prazo</div>
+          <div class="kpi-val" id="kpiSavings" style="color:#64FFDA;">0,00 MZN</div>
+          <div class="kpi-sub">Cativo no Banco</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Onde está o nosso dinheiro agora</h2>
+        <div class="bank-note">
+          O <strong>Depósito a Prazo (Poupança)</strong> faz parte da mesma <strong>Conta Banco</strong>. Transferir de <em>Disponível</em> para <em>Depósito a Prazo</em> não altera o <strong>Saldo Real Atual</strong> nem o <strong>Total no Banco</strong>.
+        </div>
+        <div class="grid-accounts">
+          <div class="acc-pill bank-wide">
+            <div class="acc-name">🏦 Banco (Total da Conta)</div>
+            <div class="acc-val" id="sumBancoTotal" style="color:#38BDF8;">0,00 MZN</div>
+            <div class="acc-detail">
+              Disponível: <strong id="sumBancoDisp">0,00 MZN</strong><br />
+              Dep. a Prazo: <strong id="sumPoupanca" style="color:#64FFDA;">0,00 MZN</strong>
+            </div>
+          </div>
+          <div class="acc-pill">
+            <div class="acc-name">📱 M-Pesa</div>
+            <div class="acc-val" id="sumMpesa">0,00 MZN</div>
+          </div>
+          <div class="acc-pill">
+            <div class="acc-name">📲 e-Mola</div>
+            <div class="acc-val" id="sumEmola">0,00 MZN</div>
+          </div>
+          <div class="acc-pill">
+            <div class="acc-name">👛 Carteira (Mão)</div>
+            <div class="acc-val" id="sumMao">0,00 MZN</div>
+          </div>
+          <div class="acc-pill" style="border-color:rgba(251,191,36,0.45);">
+            <div class="acc-name">💼 Floats</div>
+            <div class="acc-val" id="sumFloats" style="color:#FBBF24;">0,00 MZN</div>
+          </div>
+        </div>
+
+        <details class="no-print">
+          <summary style="cursor:pointer; font-size:0.8rem; color:var(--accent-blue); font-weight:bold;">
+            ⚙️ Editar Saldos Iniciais (Mês Anterior)
+          </summary>
+          <div class="form-row" style="margin-top:10px;">
+            <div>
+              <label class="kpi-label">Banco Disp.</label>
+              <input type="number" id="openBanco" step="0.01" inputmode="decimal" oninput="saveOpening()" />
+            </div>
+            <div>
+              <label class="kpi-label">Dep. a Prazo</label>
+              <input type="number" id="openPoupanca" step="0.01" inputmode="decimal" oninput="saveOpening()" />
+            </div>
+            <div>
+              <label class="kpi-label">M-Pesa</label>
+              <input type="number" id="openMpesa" step="0.01" inputmode="decimal" oninput="saveOpening()" />
+            </div>
+            <div>
+              <label class="kpi-label">e-Mola</label>
+              <input type="number" id="openEmola" step="0.01" inputmode="decimal" oninput="saveOpening()" />
+            </div>
+            <div>
+              <label class="kpi-label">Carteira (Mão)</label>
+              <input type="number" id="openMao" step="0.01" inputmode="decimal" oninput="saveOpening()" />
+            </div>
+            <div>
+              <label class="kpi-label">Floats</label>
+              <input type="number" id="openFloats" step="0.01" inputmode="decimal" oninput="saveOpening()" />
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+          <h2 style="margin:0;">Orçamento por Categorias</h2>
+          <button onclick="addCategory()" class="no-print">+ Categoria</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Categoria</th>
+                <th>Grupo</th>
+                <th class="num">Orçado</th>
+                <th class="num">Real</th>
+                <th class="num">% Renda</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="budgetTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================== -->
+    <!-- ABA 2: RECEITAS & DESPESAS                          -->
+    <!-- =================================================== -->
+    <section id="tab-tx" class="tab-panel">
+      <div class="card no-print">
+        <h2>Registar Movimento</h2>
+        <div class="form-row">
+          <div>
+            <label class="kpi-label">Data</label>
+            <input type="date" id="txDate" />
+          </div>
+          <div>
+            <label class="kpi-label">Semana</label>
+            <select id="txWeek">
+              <option value="1">Semana 1</option>
+              <option value="2">Semana 2</option>
+              <option value="3">Semana 3</option>
+              <option value="4">Semana 4</option>
+              <option value="5">Semana 5</option>
+            </select>
+          </div>
+          <div class="form-full">
+            <label class="kpi-label">Tipo de Movimento</label>
+            <select id="txType" onchange="toggleTxCategory()">
+              <option value="despesa">Despesa</option>
+              <option value="receita">Receita (Renda)</option>
+              <option value="transferencia">Transferência entre Contas</option>
+            </select>
+          </div>
+          <div id="txCatWrap" class="form-full">
+            <label class="kpi-label">Categoria</label>
+            <select id="txCategory"></select>
+          </div>
+          <div>
+            <label class="kpi-label" id="txAccountLabel">Conta (Saiu de)</label>
+            <select id="txAccount">
+              <option value="banco">Banco (Disponível)</option>
+              <option value="poupanca">Banco — Dep. a Prazo</option>
+              <option value="mpesa">M-Pesa</option>
+              <option value="emola">e-Mola</option>
+              <option value="mao">Carteira (Mão)</option>
+              <option value="floats">Floats</option>
+            </select>
+          </div>
+          <div id="txToAccountWrap" style="display:none;">
+            <label class="kpi-label">Para a Conta</label>
+            <select id="txToAccount">
+              <option value="poupanca">Banco — Dep. a Prazo</option>
+              <option value="mpesa">M-Pesa</option>
+              <option value="emola">e-Mola</option>
+              <option value="mao">Carteira (Mão)</option>
+              <option value="floats">Floats</option>
+              <option value="banco">Banco (Disponível)</option>
+            </select>
+          </div>
+          <div>
+            <label class="kpi-label">Valor (MZN)</label>
+            <input type="number" id="txAmount" step="0.01" min="0" inputmode="decimal" placeholder="0.00" />
+          </div>
+          <div class="form-full">
+            <label class="kpi-label">Descrição</label>
+            <input type="text" id="txDesc" placeholder="Ex: Compras, Água, Dep. a prazo..." />
+          </div>
+        </div>
+        <button class="primary btn-block" onclick="addTransaction()">+ Adicionar Registo</button>
+      </div>
+
+      <div class="card">
+        <h2>Histórico de Lançamentos</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Sem</th>
+                <th>Tipo</th>
+                <th>Conta</th>
+                <th>Categoria</th>
+                <th>Descrição</th>
+                <th class="num">Valor</th>
+                <th class="no-print"></th>
+              </tr>
+            </thead>
+            <tbody id="txTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================== -->
+    <!-- ABA 3: CONTROLO SEMANAL                             -->
+    <!-- =================================================== -->
+    <section id="tab-weekly" class="tab-panel">
+      <div class="card">
+        <h2>Comparação Semanal</h2>
+        <div style="margin-bottom:12px;">
+          <label class="kpi-label">Filtrar Semana</label>
+          <select id="weeklyFilter" onchange="renderAll()">
+            <option value="all">Mês Completo</option>
+            <option value="1">Semana 1</option>
+            <option value="2">Semana 2</option>
+            <option value="3">Semana 3</option>
+            <option value="4">Semana 4</option>
+            <option value="5">Semana 5</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Categoria</th>
+                <th class="num">Meta</th>
+                <th class="num">Gasto</th>
+                <th class="num">% Renda</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="weeklyTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="border-left:4px solid var(--accent-purple);">
+        <h3>Destaque: Pagar Empréstimo</h3>
+        <div id="loanWeeklyCard" style="font-size:0.88rem; line-height:1.6;"></div>
+      </div>
+    </section>
+
+    <!-- =================================================== -->
+    <!-- ABA 4: RECONCILIAÇÃO & FECHO                        -->
+    <!-- =================================================== -->
+    <section id="tab-reconcile" class="tab-panel">
+      <div class="card">
+        <h2>Reconciliação Sincronizada</h2>
+        <p style="font-size:0.78rem; color:var(--muted); margin-top:0;">
+          O <strong>Saldo no Sistema</strong> atualiza automaticamente. O <strong>Total Geral</strong> soma Banco Total (Disponível + Dep. a Prazo), M-Pesa, e-Mola, Carteira e Floats sem duplicação.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Conta</th>
+                <th class="num">Sistema</th>
+                <th class="num">Contado Real</th>
+                <th class="num">Diferença</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="reconcileTableBody"></tbody>
+            <tfoot>
+              <tr style="font-weight:bold; background:rgba(56,189,248,0.08);">
+                <td>TOTAL GERAL</td>
+                <td class="num" id="recTotalSys">0,00 MZN</td>
+                <td class="num" id="recTotalReal">0,00 MZN</td>
+                <td class="num" id="recTotalDiff">0,00 MZN</td>
+                <td id="recTotalStatus"></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <div class="bank-note" style="margin-top:12px; margin-bottom:0;" id="bankSyncSummary"></div>
+      </div>
+
+      <div class="card">
+        <h2>Obrigações &amp; Fecho</h2>
+        <div class="form-row">
+          <div>
+            <label class="kpi-label">Dívidas Pendentes (MZN)</label>
+            <input type="number" id="pendingDebt" step="0.01" inputmode="decimal" oninput="updateReconcile()" />
+          </div>
+          <div>
+            <label class="kpi-label">Observações</label>
+            <input type="text" id="reconcileNote" placeholder="Ex: Pagar energia dia 5" oninput="saveState()" />
+          </div>
+        </div>
+        <p style="font-size:0.88rem;"><strong>Total Pago em Empréstimos:</strong> <span id="loanPaidMonth" style="color:var(--accent-purple);">0,00 MZN</span></p>
+        <p style="font-size:0.95rem;"><strong>Saldo Líquido Final (Contado − Pendentes):</strong> <span id="netFinal" style="color:var(--accent);">0,00 MZN</span></p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Barra de Navegação Inferior Fixa (iOS Native Style) -->
+  <nav class="bottom-nav no-print" aria-label="Navegação principal">
+    <button class="nav-item active" onclick="showTab('tab-budget', this)">
+      <span class="nav-icon">📊</span>
+      <span>Resumo</span>
+    </button>
+    <button class="nav-item" onclick="showTab('tab-tx', this)">
+      <span class="nav-icon">💸</span>
+      <span>Movimentos</span>
+    </button>
+    <button class="nav-item" onclick="showTab('tab-weekly', this)">
+      <span class="nav-icon">📅</span>
+      <span>Semanal</span>
+    </button>
+    <button class="nav-item" onclick="showTab('tab-reconcile', this)">
+      <span class="nav-icon">✅</span>
+      <span>Reconciliar</span>
+    </button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = "plano_contas_pwa_v1";
+    const ACCOUNTS = [
+      { key: "banco", label: "Banco — Disponível", recField: "cashBank", openField: "openBanco" },
+      { key: "poupanca", label: "Banco — Dep. a Prazo", recField: "cashSavings", openField: "openPoupanca" },
+      { key: "mpesa", label: "M-Pesa", recField: "cashMpesa", openField: "openMpesa" },
+      { key: "emola", label: "e-Mola", recField: "cashEmola", openField: "openEmola" },
+      { key: "mao", label: "Carteira (Mão)", recField: "cashHand", openField: "openMao" },
+      { key: "floats", label: "Floats", recField: "cashFloats", openField: "openFloats" }
+    ];
+    const ACCOUNT_LABELS = {
+      banco: "Banco (Disp.)",
+      poupanca: "Banco (DP)",
+      mpesa: "M-Pesa",
+      emola: "e-Mola",
+      mao: "Mão",
+      floats: "Floats"
+    };
+
+    const defaultState = {
+      refMonth: new Date().toISOString().slice(0, 7),
+      opening: { banco: 0, poupanca: 0, mpesa: 0, emola: 0, mao: 0, floats: 0 },
+      categories: [
+        { id: "alimentacao", name: "Alimentação", group: "Casa & Essenciais", budget: 0 },
+        { id: "energia_agua", name: "Energia & Água", group: "Casa & Essenciais", budget: 0 },
+        { id: "transporte", name: "Transporte / Combustível", group: "Casa & Essenciais", budget: 0 },
+        { id: "comunicacao", name: "Comunicação / Internet", group: "Casa & Essenciais", budget: 0 },
+        { id: "donativo_mundial", name: "Donativo: Obra Mundial", group: "Donativos", budget: 0 },
+        { id: "donativo_congreg", name: "Donativo: Caixa da Congregação", group: "Donativos", budget: 0 },
+        { id: "pagar_emprestimo", name: "Pagar Empréstimo", group: "Dívidas & Empréstimos", budget: 0 },
+        { id: "outros", name: "Outras Despesas", group: "Diversos", budget: 0 }
+      ],
+      transactions: [],
+      reconcile: { cashHand: 0, cashMpesa: 0, cashEmola: 0, cashBank: 0, cashSavings: 0, cashFloats: 0, pendingDebt: 0, note: "" }
+    };
+
+    let state = loadState();
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => { el.style.display = "none"; }, 2600);
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (!parsed.opening) parsed.opening = { banco: 0, poupanca: 0, mpesa: 0, emola: 0, mao: 0, floats: 0 };
+          if (parsed.opening.floats === undefined) parsed.opening.floats = 0;
+          if (!parsed.reconcile) parsed.reconcile = { cashHand: 0, cashMpesa: 0, cashEmola: 0, cashBank: 0, cashSavings: 0, cashFloats: 0, pendingDebt: 0, note: "" };
+          if (parsed.reconcile.cashSavings === undefined) parsed.reconcile.cashSavings = 0;
+          if (parsed.reconcile.cashFloats === undefined) parsed.reconcile.cashFloats = 0;
+          return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(defaultState));
+    }
+
+    function saveState() {
+      state.refMonth = document.getElementById("refMonth").value;
+      state.reconcile.pendingDebt = parseFloat(document.getElementById("pendingDebt").value) || 0;
+      state.reconcile.note = document.getElementById("reconcileNote").value || "";
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        document.getElementById("saveMsg").textContent = "✅ Guardado automaticamente às " + new Date().toLocaleTimeString();
+      } catch (e) {
+        document.getElementById("saveMsg").textContent = "⚠️ Use 'Guardar .json' ou 'Partilhar' para manter cópia segura.";
+      }
+    }
+
+    function saveOpening() {
+      ACCOUNTS.forEach(a => {
+        state.opening[a.key] = parseFloat(document.getElementById(a.openField).value) || 0;
+      });
+      saveState();
+      renderAll();
+    }
+
+    function updateRealCount(recField, val) {
+      state.reconcile[recField] = parseFloat(val) || 0;
+      saveState();
+      renderReconcile();
+    }
+
+    function updateReconcile() {
+      saveState();
+      renderReconcile();
+    }
+
+    function calcAccountBalances() {
+      const bal = {
+        banco: Number(state.opening.banco) || 0,
+        poupanca: Number(state.opening.poupanca) || 0,
+        mpesa: Number(state.opening.mpesa) || 0,
+        emola: Number(state.opening.emola) || 0,
+        mao: Number(state.opening.mao) || 0,
+        floats: Number(state.opening.floats) || 0
+      };
+      state.transactions.forEach(t => {
+        const amt = Number(t.amount) || 0;
+        if (t.type === "receita") {
+          if (bal[t.account] !== undefined) bal[t.account] += amt;
+        } else if (t.type === "despesa") {
+          if (bal[t.account] !== undefined) bal[t.account] -= amt;
+        } else if (t.type === "transferencia") {
+          if (bal[t.account] !== undefined) bal[t.account] -= amt;
+          if (bal[t.toAccount] !== undefined) bal[t.toAccount] += amt;
+        }
+      });
+      return bal;
+    }
+
+    function buildBackupFile() {
+      saveState();
+      const filename = `plano_contas_${state.refMonth || "backup"}.json`;
+      const jsonText = JSON.stringify(state, null, 2);
+      const blob = new Blob([jsonText], { type: "application/json" });
+      return { filename, blob };
+    }
+
+    function exportBackup() {
+      const { filename, blob } = buildBackupFile();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showToast("Cópia .json guardada!");
+    }
+
+    async function shareBackup() {
+      const { filename, blob } = buildBackupFile();
+      const file = new File([blob], filename, { type: "application/json" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ title: filename, text: "Cópia do Plano de Contas", files: [file] });
+          return;
+        } catch (e) {
+          if (e && e.name === "AbortError") return;
+        }
+      }
+      exportBackup();
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed.categories && parsed.transactions) {
+            state = parsed;
+            if (!state.opening) state.opening = { banco: 0, poupanca: 0, mpesa: 0, emola: 0, mao: 0, floats: 0 };
+            if (state.opening.floats === undefined) state.opening.floats = 0;
+            if (!state.reconcile) state.reconcile = { cashHand: 0, cashMpesa: 0, cashEmola: 0, cashBank: 0, cashSavings: 0, cashFloats: 0, pendingDebt: 0, note: "" };
+            if (state.reconcile.cashSavings === undefined) state.reconcile.cashSavings = 0;
+            if (state.reconcile.cashFloats === undefined) state.reconcile.cashFloats = 0;
+            toggleTxCategory();
+            syncInputs();
+            saveState();
+            renderAll();
+            showToast("Cópia carregada com sucesso!");
+          } else {
+            alert("Ficheiro de cópia incompleto.");
+          }
+        } catch (err) {
+          alert("Ficheiro inválido.");
+        } finally {
+          event.target.value = "";
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function fmt(v) {
+      return (v || 0).toLocaleString("pt-MZ", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " MZN";
+    }
+
+    function showTab(id, btn) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      btn.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function toggleTxCategory() {
+      const type = document.getElementById("txType").value;
+      const sel = document.getElementById("txCategory");
+      const catWrap = document.getElementById("txCatWrap");
+      const accLabel = document.getElementById("txAccountLabel");
+      const toAccWrap = document.getElementById("txToAccountWrap");
+      sel.innerHTML = "";
+
+      if (type === "receita") {
+        catWrap.style.display = "block";
+        toAccWrap.style.display = "none";
+        accLabel.textContent = "Conta (Entrou em)";
+        sel.innerHTML = `<option value="renda">Renda / Salário / Entrada</option>`;
+      } else if (type === "transferencia") {
+        catWrap.style.display = "none";
+        toAccWrap.style.display = "block";
+        accLabel.textContent = "Da Conta (Origem)";
+        sel.innerHTML = `<option value="transferencia">Transferência</option>`;
+      } else {
+        catWrap.style.display = "block";
+        toAccWrap.style.display = "none";
+        accLabel.textContent = "Conta (Saiu de)";
+        state.categories.forEach(c => {
+          sel.innerHTML += `<option value="${c.id}">${c.name}</option>`;
+        });
+      }
+    }
+
+    function addCategory() {
+      const name = prompt("Nome da nova categoria:");
+      if (!name) return;
+      const group = prompt("Grupo (ex: Casa & Essenciais, Donativos, Dívidas & Empréstimos):", "Diversos") || "Diversos";
+      state.categories.push({ id: "cat_" + Date.now(), name, group, budget: 0 });
+      toggleTxCategory();
+      saveState();
+      renderAll();
+      showToast("Categoria adicionada!");
+    }
+
+    function updateBudget(id, val) {
+      const cat = state.categories.find(c => c.id === id);
+      if (cat) cat.budget = parseFloat(val) || 0;
+      saveState();
+      renderAll();
+    }
+
+    function addTransaction() {
+      const date = document.getElementById("txDate").value || new Date().toISOString().slice(0, 10);
+      const week = document.getElementById("txWeek").value;
+      const type = document.getElementById("txType").value;
+      const category = type === "transferencia" ? "transferencia" : document.getElementById("txCategory").value;
+      const account = document.getElementById("txAccount").value;
+      const toAccount = type === "transferencia" ? document.getElementById("txToAccount").value : "";
+      const desc = document.getElementById("txDesc").value.trim() || (type === "transferencia" ? "Transferência entre contas" : "Sem descrição");
+      const amount = parseFloat(document.getElementById("txAmount").value);
+
+      if (!amount || amount <= 0) { alert("Insira um valor válido."); return; }
+      if (type === "transferencia" && account === toAccount) {
+        alert("Escolha contas diferentes para a origem e o destino da transferência.");
+        return;
+      }
+
+      const tx = { id: Date.now(), date, week, type, category, account, desc, amount };
+      if (type === "transferencia") tx.toAccount = toAccount;
+
+      state.transactions.push(tx);
+      document.getElementById("txDesc").value = "";
+      document.getElementById("txAmount").value = "";
+      saveState();
+      renderAll();
+      showToast("Movimento registado!");
+    }
+
+    function deleteTx(id) {
+      state.transactions = state.transactions.filter(t => t.id !== id);
+      saveState();
+      renderAll();
+      showToast("Registo removido.");
+    }
+
+    function resetMonth() {
+      if (!confirm("Deseja iniciar um novo mês? Os saldos atuais (Banco Disp., Dep. a Prazo, M-Pesa, e-Mola, Carteira e Floats) passarão para o 'Saldo do Mês Anterior' e os lançamentos serão zerados.")) return;
+      const bal = calcAccountBalances();
+      state.opening = {
+        banco: Number(bal.banco.toFixed(2)),
+        poupanca: Number(bal.poupanca.toFixed(2)),
+        mpesa: Number(bal.mpesa.toFixed(2)),
+        emola: Number(bal.emola.toFixed(2)),
+        mao: Number(bal.mao.toFixed(2)),
+        floats: Number(bal.floats.toFixed(2))
+      };
+      state.transactions = [];
+      state.reconcile = { cashHand: 0, cashMpesa: 0, cashEmola: 0, cashBank: 0, cashSavings: 0, cashFloats: 0, pendingDebt: 0, note: "" };
+      syncInputs();
+      saveState();
+      renderAll();
+      showToast("Novo mês iniciado!");
+    }
+
+    function syncInputs() {
+      document.getElementById("refMonth").value = state.refMonth || "";
+      ACCOUNTS.forEach(a => {
+        document.getElementById(a.openField).value = state.opening[a.key] || "";
+      });
+      document.getElementById("pendingDebt").value = state.reconcile.pendingDebt || "";
+      document.getElementById("reconcileNote").value = state.reconcile.note || "";
+    }
+
+    function renderReconcile() {
+      const bal = calcAccountBalances();
+      const tbody = document.getElementById("reconcileTableBody");
+      tbody.innerHTML = "";
+      let totalSys = 0;
+      let totalReal = 0;
+
+      ACCOUNTS.forEach(a => {
+        const sysVal = bal[a.key];
+        const realVal = Number(state.reconcile[a.recField]) || 0;
+        const diff = realVal - sysVal;
+        totalSys += sysVal;
+        totalReal += realVal;
+        const ok = Math.abs(diff) < 0.01;
+        tbody.innerHTML += `
+          <tr>
+            <td>${a.label}</td>
+            <td class="num"><strong>${fmt(sysVal)}</strong></td>
+            <td class="num"><input type="number" step="0.01" inputmode="decimal" value="${state.reconcile[a.recField] || ''}" style="width:115px; text-align:right; padding:6px;" onchange="updateRealCount('${a.recField}', this.value)" /></td>
+            <td class="num ${ok ? 'diff-ok' : 'diff-bad'}">${fmt(diff)}</td>
+            <td><span class="badge ${ok ? 'badge-ok' : 'badge-bad'}">${ok ? 'Alinhado' : 'Diferença'}</span></td>
+          </tr>`;
+      });
+
+      const bankSysTotal = bal.banco + bal.poupanca;
+      const bankRealTotal = (Number(state.reconcile.cashBank) || 0) + (Number(state.reconcile.cashSavings) || 0);
+      const bankDiff = bankRealTotal - bankSysTotal;
+      document.getElementById("bankSyncSummary").innerHTML = `
+        <strong>Resumo Sincronizado da Conta Banco:</strong><br/>
+        Sistema: <strong>${fmt(bankSysTotal)}</strong> (Disp. ${fmt(bal.banco)} + DP ${fmt(bal.poupanca)})<br/>
+        Contado: <strong>${fmt(bankRealTotal)}</strong> |
+        Dif.: <strong class="${Math.abs(bankDiff) < 0.01 ? 'diff-ok' : 'diff-bad'}">${fmt(bankDiff)}</strong>
+      `;
+
+      const totalDiff = totalReal - totalSys;
+      const totalOk = Math.abs(totalDiff) < 0.01;
+      document.getElementById("recTotalSys").textContent = fmt(totalSys);
+      document.getElementById("recTotalReal").textContent = fmt(totalReal);
+      const diffEl = document.getElementById("recTotalDiff");
+      diffEl.textContent = fmt(totalDiff);
+      diffEl.className = "num " + (totalOk ? "diff-ok" : "diff-bad");
+      document.getElementById("recTotalStatus").innerHTML = totalOk
+        ? `<span class="badge badge-ok">Tudo bate</span>`
+        : `<span class="badge badge-bad">Verificar</span>`;
+
+      document.getElementById("netFinal").textContent = fmt(totalReal - (Number(state.reconcile.pendingDebt) || 0));
+    }
+
+    function renderAll() {
+      const bal = calcAccountBalances();
+      const prevTotal = ACCOUNTS.reduce((s, a) => s + (Number(state.opening[a.key]) || 0), 0);
+      const income = state.transactions.filter(t => t.type === "receita").reduce((s, t) => s + t.amount, 0);
+      const totalExpense = state.transactions.filter(t => t.type === "despesa").reduce((s, t) => s + t.amount, 0);
+      const totalPlanned = state.categories.reduce((s, c) => s + (c.budget || 0), 0);
+      const realBalance = prevTotal + income - totalExpense;
+      const bancoTotal = bal.banco + bal.poupanca;
+
+      document.getElementById("kpiPrevTotal").textContent = fmt(prevTotal);
+      document.getElementById("kpiIncome").textContent = fmt(income);
+      document.getElementById("kpiPlanned").textContent = fmt(totalPlanned);
+      document.getElementById("kpiActual").textContent = fmt(totalExpense);
+      document.getElementById("kpiBalance").textContent = fmt(realBalance);
+      document.getElementById("kpiSavings").textContent = fmt(bal.poupanca);
+
+      document.getElementById("sumBancoTotal").textContent = fmt(bancoTotal);
+      document.getElementById("sumBancoDisp").textContent = fmt(bal.banco);
+      document.getElementById("sumPoupanca").textContent = fmt(bal.poupanca);
+      document.getElementById("sumMpesa").textContent = fmt(bal.mpesa);
+      document.getElementById("sumEmola").textContent = fmt(bal.emola);
+      document.getElementById("sumMao").textContent = fmt(bal.mao);
+      document.getElementById("sumFloats").textContent = fmt(bal.floats);
+
+      const bBody = document.getElementById("budgetTableBody");
+      bBody.innerHTML = "";
+      state.categories.forEach(c => {
+        const actual = state.transactions.filter(t => t.type === "despesa" && t.category === c.id).reduce((s, t) => s + t.amount, 0);
+        const pct = income > 0 ? ((actual / income) * 100).toFixed(1) + "%" : "0.0%";
+        const badge = c.budget > 0 && actual > c.budget
+          ? `<span class="badge badge-bad">Acima</span>`
+          : actual > 0 ? `<span class="badge badge-ok">No Plano</span>` : `<span class="badge badge-warn">Sem gasto</span>`;
+        bBody.innerHTML += `
+          <tr>
+            <td>${c.name}</td>
+            <td style="font-size:0.75rem; color:var(--muted);">${c.group}</td>
+            <td class="num"><input type="number" step="0.01" inputmode="decimal" value="${c.budget || ''}" style="width:95px; text-align:right; padding:6px;" onchange="updateBudget('${c.id}', this.value)" /></td>
+            <td class="num">${fmt(actual)}</td>
+            <td class="num">${pct}</td>
+            <td>${badge}</td>
+          </tr>`;
+      });
+
+      const tBody = document.getElementById("txTableBody");
+      tBody.innerHTML = "";
+      state.transactions.slice().reverse().forEach(t => {
+        const typeLabel = t.type === "receita"
+          ? `<span class="badge badge-ok">Receita</span>`
+          : t.type === "transferencia"
+            ? `<span class="badge badge-info">Transf.</span>`
+            : `<span class="badge badge-bad">Despesa</span>`;
+        const catName = t.type === "receita"
+          ? "Renda"
+          : t.type === "transferencia"
+            ? "Entre Contas"
+            : (state.categories.find(c => c.id === t.category)?.name || t.category);
+        const accFrom = ACCOUNT_LABELS[t.account] || "—";
+        const accText = t.type === "transferencia"
+          ? `${accFrom} → ${ACCOUNT_LABELS[t.toAccount] || "—"}`
+          : accFrom;
+        tBody.innerHTML += `
+          <tr>
+            <td style="white-space:nowrap;">${t.date}</td>
+            <td>S${t.week}</td>
+            <td>${typeLabel}</td>
+            <td style="white-space:nowrap;">${accText}</td>
+            <td>${catName}</td>
+            <td>${t.desc}</td>
+            <td class="num">${fmt(t.amount)}</td>
+            <td class="no-print"><button class="danger" style="padding:5px 8px;" onclick="deleteTx(${t.id})">✕</button></td>
+          </tr>`;
+      });
+
+      const wFilter = document.getElementById("weeklyFilter").value;
+      const wBody = document.getElementById("weeklyTableBody");
+      wBody.innerHTML = "";
+      state.categories.forEach(c => {
+        const target = wFilter === "all" ? c.budget : c.budget / 4;
+        const spent = state.transactions
+          .filter(t => t.type === "despesa" && t.category === c.id && (wFilter === "all" || t.week === wFilter))
+          .reduce((s, t) => s + t.amount, 0);
+        const pct = income > 0 ? ((spent / income) * 100).toFixed(1) + "%" : "0.0%";
+        const badge = target > 0 && spent > target
+          ? `<span class="badge badge-bad">Acima</span>`
+          : `<span class="badge badge-ok">Alinhado</span>`;
+        wBody.innerHTML += `
+          <tr>
+            <td>${c.name}</td>
+            <td class="num">${fmt(target)}</td>
+            <td class="num">${fmt(spent)}</td>
+            <td class="num">${pct}</td>
+            <td>${badge}</td>
+          </tr>`;
+      });
+
+      const loanCat = state.categories.find(c => c.id === "pagar_emprestimo");
+      const loanBudget = loanCat ? loanCat.budget : 0;
+      const loanPaid = state.transactions.filter(t => t.type === "despesa" && t.category === "pagar_emprestimo").reduce((s, t) => s + t.amount, 0);
+      const loanPct = income > 0 ? ((loanPaid / income) * 100).toFixed(1) : "0.0";
+      document.getElementById("loanWeeklyCard").innerHTML = `
+        Orçamentado: <strong>${fmt(loanBudget)}</strong><br/>
+        Pago Real: <strong>${fmt(loanPaid)}</strong><br/>
+        % da Renda: <strong>${loanPct}%</strong>
+      `;
+      document.getElementById("loanPaidMonth").textContent = fmt(loanPaid);
+
+      renderReconcile();
+    }
+
+    document.getElementById("txDate").value = new Date().toISOString().slice(0, 10);
+    toggleTxCategory();
+    syncInputs();
+    renderAll();
+  </script>
+</body>
+</html>
